@@ -50,11 +50,24 @@ while (n0 > 0 && (line[n0 - 1] == '\n' || line[n0 - 1] == '\r'))
         else if (strcmp(av[0], "PROMO") == 0 && n >= 5)
         {
             cmd_promo(&store, av[1], (int)strtol(av[2], NULL, 10), av[3], (int)strtol(av[4], NULL, 10));
+        }else if (strcmp(av[0], "CART") == 0 && n >= 2)
+        {
+            cmd_cart(&store, av[1]);
+        }
+        else if (strcmp(av[0], "ADD") == 0 && n >= 4)
+        {
+            cmd_add(&store, av[1], av[2], (int)strtol(av[3], NULL, 10));
         }
         else if (strcmp(av[0], "QUIT") == 0)
         {
             break;
         }
+        else if (strcmp(av[0], "CHECKOUT") == 0 && n >= 2)
+        {
+            cmd_checkout(&store, av[1]);
+        }
+
+        
     }
     store_free(&store);
 

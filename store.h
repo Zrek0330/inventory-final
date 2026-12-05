@@ -52,5 +52,9 @@ void cmd_price(Store *s, const char *pid, int price);
 void cmd_query(Store *s, const char *pid);
 void cmd_report(Store *s);
 void cmd_promo(Store *s, const char *a, int n, const char *b, int p);
-
+void cmd_cart(Store *s, const char *cid);
+void cmd_add(Store *s, const char *cid, const char *pid, int qty);
+void cmd_checkout(Store *s, const char *cid);
+long take_fifo(Product *p, int qty);
+long product_stock(const Product *p);
 #endif

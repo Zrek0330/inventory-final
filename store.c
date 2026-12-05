@@ -229,3 +229,29 @@ void store_free(Store *s)
 
     s->products = NULL;
 }
+
+
+
+long take_fifo(Product *p, int qty)
+{
+    long cost = 0;
+
+    while (qty > 0 && p->head != NULL)
+    {
+        Batch *b = p->head;
+        int t = b->qty < qty ? b->qty : qty;
+
+        cost += (long)t * b->cost;
+        b->qty -= t;
+        qty -= t;
+
+        if (b->qty == 0)
+        {
+            p->head = b->next;
+            if (p->head == NULL)
+                p->tail = NULL;
+            free(b);
+        }
+    }
+    return cost;
+}
