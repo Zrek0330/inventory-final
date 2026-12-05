@@ -45,6 +45,13 @@ typedef struct {
     int next_batch;
 } Store;
 
+Product *find_product(Store *s, const char *id);
+long product_stock(const Product *p);
+long take_fifo(Product *p, int qty);
+void free_cart(Cart *c);
+void cmd_cart(Store *s, const char *cid);
+void cmd_add(Store *s, const char *cid, const char *pid, int qty);
+void cmd_checkout(Store *s, const char *cid);
 void store_init(Store *s);
 void store_free(Store *s);
 void cmd_import(Store *s, const char *file);

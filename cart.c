@@ -82,7 +82,16 @@ printf("OK ADD %s %s %d\n", cid, pid, new_item->qty);
 }
 
 
-
+void free_cart(Cart *c)
+{
+    while (c->items != NULL)
+    {
+        CartItem *next = c->items->next;
+        free(c->items);
+        c->items = next;
+    }
+    free(c);
+}
 
 void cmd_checkout(Store *s, const char *cid)
 {
