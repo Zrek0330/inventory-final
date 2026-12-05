@@ -105,9 +105,6 @@ static int cart_qty(const Cart *c, const char *pid)
     }
     return 0;
 }
-
-
-
 void cmd_checkout(Store *s, const char *cid)
 {
     Cart *c, **pp;
@@ -171,13 +168,51 @@ if (promo_on && strcmp(it->pid, s->promo.b) == 0)
 
     printf("TOTAL %ld\n", total);
     printf("COST %ld\n", cost);
-    puts("GIFT none");
-    printf("PROFIT %ld\n", total - cost);
 
+    /* 贈品 */
+    long gift_cost = 0;
+    int gifts = (int)(total / 1000);
+    int given = 0, i;
+
+    for (i = 0; i < gifts; i++)
+    {
+        Product *q, *best = NULL;
+        int best_v = 0, unit;
+
+        for (q = s->products; q != NULL; q = q->next)
+        {
+            int v;
+            if (q->price < 0 || q->head == NULL)
+                continue;
+            v = q->price - q->head->cost;
+            if (best == NULL || v < best_v)
+            {
+                best = q;
+                best_v = v;
+            }
+        }
+        if (best == NULL)
+            break;
+
+        unit = best->head->cost;
+        take_fifo(best, 1);
+        printf("GIFT %s @%d\n", best->id, unit);
+        gift_cost += unit;
+
+        given++;
+    }
+
+    if (given == 0)
+        puts("GIFT none");
+    if (given < gifts)
+        printf("GIFT_SHORT %d\n", gifts - given);
+
+    printf("PROFIT %ld\n", total - cost - gift_cost);
+
+    s->gift_cost += gift_cost;
     s->revenue += total;
     s->cogs += cost;
     free_cart(c);
 }
-
 
 
