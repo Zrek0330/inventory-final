@@ -228,6 +228,13 @@ void store_free(Store *s)
     }
 
     s->products = NULL;
+
+    while (s->carts != NULL)
+{
+    Cart *next = s->carts->next;
+    free_cart(s->carts);
+    s->carts = next;
+}
 }
 
 

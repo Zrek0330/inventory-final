@@ -77,7 +77,7 @@ void cmd_add(Store *s, const char *cid, const char *pid, int qty){
     new_item->next = *pp;
     *pp = new_item;
 printf("OK ADD %s %s %d\n", cid, pid, new_item->qty);
-        printf("OK ADD %s %s %d\n", cid, pid, new_item->qty);
+
     }
 }
 
