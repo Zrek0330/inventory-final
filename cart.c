@@ -93,6 +93,21 @@ void free_cart(Cart *c)
     free(c);
 }
 
+
+static int cart_qty(const Cart *c, const char *pid)
+{
+    const CartItem *it;
+
+    for (it = c->items; it != NULL; it = it->next)
+    {
+        if (strcmp(it->pid, pid) == 0)
+            return it->qty;
+    }
+    return 0;
+}
+
+
+
 void cmd_checkout(Store *s, const char *cid)
 {
     Cart *c, **pp;
@@ -128,13 +143,28 @@ void cmd_checkout(Store *s, const char *cid)
         }
     }
 
-  
+    int promo_on;
+
+
+    promo_on = s->promo.active && cart_qty(c, s->promo.a) >= s->promo.n;
+
     printf("RECEIPT %s\n", cid);
     for (it = c->items; it != NULL; it = it->next)
     {
         Product *p = find_product(s, it->pid);
-        long sub = (long)p->price * it->qty;
-        printf("  %s x%d @%d = %ld\n", it->pid, it->qty, p->price, sub);
+int pct = 100;
+if (promo_on && strcmp(it->pid, s->promo.b) == 0)
+    pct = s->promo.p;
+            long sub = ((long)p->price * it->qty* pct + 50) / 100;
+
+        if (pct == 100)
+        {
+            printf("  %s x%d @%d = %ld\n", it->pid, it->qty, p->price, sub);
+        }
+        else
+        {
+            printf("  %s x%d @%d *%d%% = %ld\n", it->pid, it->qty, p->price, pct, sub);
+        }
         total += sub;
         cost += take_fifo(p, it->qty);
     }
@@ -148,3 +178,6 @@ void cmd_checkout(Store *s, const char *cid)
     s->cogs += cost;
     free_cart(c);
 }
+
+
+
