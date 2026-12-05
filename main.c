@@ -1,7 +1,63 @@
-#include <stdio.h>
 
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "store.h"
 int main(void)
 {
-    puts("BYE");
+    Store store;
+    char line[512];
+    char *av[6];
+
+    store_init(&store);
+
+    while (fgets(line, sizeof line, stdin) != NULL)
+    {
+        int n = 0;
+        char *p = line;
+size_t n0 = strlen(line);
+while (n0 > 0 && (line[n0 - 1] == '\n' || line[n0 - 1] == '\r'))
+    line[--n0] = '\0';
+
+        while(*p != '\0')
+        {
+            while (*p == ' ') p++;
+            if (*p == '\0') break;
+            if (n < 6) av[n++] = p; 
+            while (*p != '\0' && *p != ' ') p++;
+            if (*p == '\0') break;
+            *p++ = '\0';
+        }
+       
+       if(n == 0) continue;
+
+        if (strcmp(av[0], "IMPORT") == 0)
+        {
+            cmd_import(&store, av[1]);
+        }
+        else if (strcmp(av[0], "PRICE") == 0 && n >= 3)
+        {
+            cmd_price(&store, av[1], (int)strtol(av[2], NULL, 10));
+        }
+        else if (strcmp(av[0], "QUERY") == 0 && n >= 2)
+        {
+            cmd_query(&store, av[1]);
+        }
+        else if (strcmp(av[0], "REPORT") == 0 && n >= 1)
+        {
+            cmd_report(&store);
+        }
+        else if (strcmp(av[0], "PROMO") == 0 && n >= 5)
+        {
+            cmd_promo(&store, av[1], (int)strtol(av[2], NULL, 10), av[3], (int)strtol(av[4], NULL, 10));
+        }
+        else if (strcmp(av[0], "QUIT") == 0)
+        {
+            break;
+        }
+    }
+    store_free(&store);
+
+    printf("BYE\n");
     return 0;
 }

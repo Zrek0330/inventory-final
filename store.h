@@ -17,35 +17,40 @@ typedef struct Product {
     struct Product *next;      /* 產品串列依 ID 排序 */
 } Product;
 
-typedef struct {
-    Product *products;
-    long revenue, cogs, gift_cost;
-    int next_batch;            /* 從 1 開始 */
-} Store;
-
 typedef struct CartItem {
-    char pid[16];
+    char pid[ID_LEN];
     int qty;
     struct CartItem *next;
 } CartItem;
 
 typedef struct Cart {
-    char id[16];
-    CartItem *items;      // 購物車內商品串列
+    char id[ID_LEN];
+    CartItem *items;
     struct Cart *next;
 } Cart;
 
-// 在 Store 結構裡加上：
+typedef struct {
+    int active;
+    char a[ID_LEN];
+    int n;
+    char b[ID_LEN];
+    int p;
+} Promo;
+
 typedef struct {
     Product *products;
-    Cart *carts;          // 目前開著的購物車
-
+    Cart *carts;
+    Promo promo;
+    long revenue, cogs, gift_cost;
+    int next_batch;
 } Store;
+
 void store_init(Store *s);
 void store_free(Store *s);
 void cmd_import(Store *s, const char *file);
 void cmd_price(Store *s, const char *pid, int price);
 void cmd_query(Store *s, const char *pid);
 void cmd_report(Store *s);
+void cmd_promo(Store *s, const char *a, int n, const char *b, int p);
 
 #endif
