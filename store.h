@@ -23,6 +23,24 @@ typedef struct {
     int next_batch;            /* 從 1 開始 */
 } Store;
 
+typedef struct CartItem {
+    char pid[16];
+    int qty;
+    struct CartItem *next;
+} CartItem;
+
+typedef struct Cart {
+    char id[16];
+    CartItem *items;      // 購物車內商品串列
+    struct Cart *next;
+} Cart;
+
+// 在 Store 結構裡加上：
+typedef struct {
+    Product *products;
+    Cart *carts;          // 目前開著的購物車
+
+} Store;
 void store_init(Store *s);
 void store_free(Store *s);
 void cmd_import(Store *s, const char *file);

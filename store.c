@@ -1,7 +1,69 @@
+
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "store.h"
+
+int main(void)
+{
+    Store store;
+    char line[512];
+    char *av[6];
+
+    store_init(&store);
+
+    while (fgets(line, sizeof line, stdin) != NULL)
+    {
+        int n = 0;
+        char *p = line;
+size_t n0 = strlen(line);
+while (n0 > 0 && (line[n0 - 1] == '\n' || line[n0 - 1] == '\r'))
+    line[--n0] = '\0';
+
+        while(*p != '\0')
+        {
+            while (*p == ' ') p++;
+            if (*p == '\0') break;
+            if (n < 6) av[n++] = p; 
+            while (*p != '\0' && *p != ' ') p++;
+            if (*p == '\0') break;
+            *p++ = '\0';
+        }
+       
+       if(n == 0) continue;
+
+        if (strcmp(av[0], "IMPORT") == 0)
+        {
+            cmd_import(&store, av[1]);
+        }
+        else if (strcmp(av[0], "PRICE") == 0 && n >= 3)
+        {
+            cmd_price(&store, av[1], (int)strtol(av[2], NULL, 10));
+        }
+        else if (strcmp(av[0], "QUERY") == 0 && n >= 2)
+        {
+            cmd_query(&store, av[1]);
+        }
+        else if (strcmp(av[0], "REPORT") == 0 && n >= 1)
+        {
+            cmd_report(&store);
+        }
+        else if (strcmp(av[0], "PROMO") == 0 && n >= 5)
+        {
+            cmd_promo(&store, av[1], (int)strtol(av[2], NULL, 10), av[3], (int)strtol(av[4], NULL, 10));
+        }
+        else if (strcmp(av[0], "QUIT") == 0)
+        {
+            break;
+        }
+    }
+
+    store_free(&store);
+
+    printf("BYE\n");
+    return 0;
+}
 
 void store_init(Store *s)
 {
@@ -47,6 +109,8 @@ Product *get_or_create_product(Store *s, const char *id, const char *name)
 }
 }
 
+
+
 void add_batch(Product *p, int id, int qty, int cost)
 {
     Batch *b;
@@ -67,6 +131,8 @@ p->tail->next = b;}
 p->tail = b;
 
 }
+
+
 void cmd_import(Store *s, const char *file)
 {
     FILE *f;
@@ -111,6 +177,7 @@ void cmd_import(Store *s, const char *file)
 }
 
 
+
 void cmd_price(Store *s, const char *pid, int price)
 {
     Product *p;
@@ -136,6 +203,8 @@ long product_stock(const Product *p)
     return total;
 }
 
+
+
 void cmd_query(Store *s, const char *pid)
 {
     Product *p;
@@ -159,4 +228,33 @@ printf("stock=%ld\n", product_stock(p));
 printf("  #%d qty=%d cost=%d\n", b->id, b->qty, b->cost);
 
 }
+}
+
+
+void cmd_report(Store *s)
+{
+    const Product *p;
+    puts("REPORT");
+    for (p = s->products; p != NULL; p = p->next)
+    {
+        long stock = product_stock(p), value = 0;
+        Batch *b;
+        if (stock <= 0) continue;
+        for (b = p->head; b != NULL; b = b->next)
+            value += (long)b->qty * b->cost;
+        printf("  %s stock=%ld value=%ld\n", p->id, stock, value);
+    }
+    printf("REVENUE %ld\n", s->revenue);
+    printf("COGS %ld\n", s->cogs);
+    printf("GIFTCOST %ld\n", s->gift_cost);
+    printf("PROFIT %ld\n", s->revenue - s->cogs - s->gift_cost);
+}
+void cmd_promo(Store *s, const char *a, int n, const char *b, int p)
+{
+    s->promo.active = 1;
+    snprintf(s->promo.a, sizeof s->promo.a, "%s", a);
+    s->promo.n = n;
+    snprintf(s->promo.b, sizeof s->promo.b, "%s", b);
+    s->promo.p = p;
+    puts("OK PROMO");
 }
