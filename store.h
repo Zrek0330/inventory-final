@@ -64,4 +64,6 @@ void cmd_add(Store *s, const char *cid, const char *pid, int qty);
 void cmd_checkout(Store *s, const char *cid);
 long take_fifo(Product *p, int qty);
 long product_stock(const Product *p);
+void cmd_save(Store *s, const char *file);
+void cmd_load(Store *s, const char *file);
 #endif

@@ -76,49 +76,6 @@ p->tail = b;
 }
 
 
-void cmd_import(Store *s, const char *file)
-{
-    FILE *f;
-    char line[512];
-    int count = 0;
-
-    f = fopen(file, "r");
-    if (f == NULL)
-    {
-        puts("ERR FILE_OPEN");
-        return;
-    }
-
-    while (fgets(line, sizeof line, f) != NULL)
-    {
-        char *p1, *p2, *p3;
-        Product *p;
-        size_t n = strlen(line);
-
-        while (n > 0 && (line[n-1] == '\n' || line[n-1] == '\r'))
-            line[--n] = '\0';
-        if (n == 0) continue;
-
-        p1 = strstr(line, "###");
-        p2 = (p1 != NULL) ? strstr(p1 + 3, "@@@") : NULL;
-        p3 = (p2 != NULL) ? strstr(p2 + 3, "&&&") : NULL;
-        if (p3 == NULL) continue;
-
-        *p1 = '\0';// 把input切三段(id,qty,batch)
-        *p2 = '\0';
-        *p3 = '\0';
-
-        p = get_or_create_product(s, line, p1 + 3);
-        add_batch(p, s->next_batch++,
-                  (int)strtol(p2 + 3, NULL, 10),
-                  (int)strtol(p3 + 3, NULL, 10));
-        count++;
-    }
-
-    fclose(f);
-    printf("OK IMPORT %d\n", count);
-}
-
 
 
 void cmd_price(Store *s, const char *pid, int price)
