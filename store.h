@@ -12,9 +12,9 @@ typedef struct Batch {
 typedef struct Product {
     char id[ID_LEN];
     char name[NAME_LEN];
-    int price;                 /* -1 = 還沒定價 */
-    Batch *head, *tail;        /* head 最舊，取貨從這裡取 */
-    struct Product *next;      /* 產品串列依 ID 排序 */
+    int price;                 //-1 -> 還沒定價 
+    Batch *head, *tail;        //head 最舊，取貨從這裡取
+    struct Product *next;      // 產品串列依 ID 排序 
 } Product;
 
 typedef struct CartItem {
@@ -45,6 +45,11 @@ typedef struct {
     int next_batch;
 } Store;
 
+
+
+
+Product *get_or_create_product(Store *s, const char *id, const char *name);
+void add_batch(Product *p, int id, int qty, int cost);
 Product *find_product(Store *s, const char *id);
 long product_stock(const Product *p);
 long take_fifo(Product *p, int qty);

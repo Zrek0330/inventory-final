@@ -66,6 +66,14 @@ while (n0 > 0 && (line[n0 - 1] == '\n' || line[n0 - 1] == '\r'))
         {
             cmd_checkout(&store, av[1]);
         }
+    else if (strcmp(av[0], "SAVE") == 0 && n >= 2)
+    {
+        cmd_save(&store, av[1]);
+    }
+    else if (strcmp(av[0], "LOAD") == 0 && n >= 2)
+    {
+       cmd_load(&store, av[1]);
+    }
 
         
     }

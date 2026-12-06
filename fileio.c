@@ -2,6 +2,16 @@
 #include <stdlib.h>
 #include <string.h>
 #include "store.h"
+
+static int read_line(FILE *f, char *buf, size_t size)
+{
+    size_t len;
+    if (fgets(buf, (int)size, f) == NULL) return 0;
+    len = strlen(buf);
+    while (len > 0 && (buf[len - 1] == '\n' || buf[len - 1] == '\r'))
+        buf[--len] = '\0';
+    return 1;
+}
 void cmd_import(Store *s, const char *file)
 {
     FILE *f;
@@ -52,7 +62,8 @@ void cmd_save(Store *s, const char *file)
     Product *p;
     const Batch *b;
     int products = 0, batches = 0;
-while((p = s->products) != NULL)
+    p = s->products;    
+while( p != NULL)
     {
         products++;
         for (b = p->head; b != NULL; b = b->next)
@@ -69,7 +80,8 @@ if(f == NULL){
 }
 fprintf(f, "NEXT_BATCH %d\n", s->next_batch);
 fprintf(f, "PRODUCTS %d\n", products);
-while((p = s->products) != NULL)
+p = s->products;
+while(p != NULL)
     {
         if (p->price < 0)
             fprintf(f, "%s -1\n", p->id);
@@ -88,7 +100,8 @@ if (s->promo.active)
 }
 fprintf(f, "TOTALS %ld %ld %ld\n", s->revenue, s->cogs, s->gift_cost);
 fprintf(f, "BATCHES %d\n", batches);
-while((p = s->products) != NULL)
+p = s->products;
+while(p != NULL)
     {
         for (b = p->head; b != NULL; b = b->next)
         {
@@ -99,3 +112,89 @@ while((p = s->products) != NULL)
     }
 fclose(f);
 puts("OK SAVE");
+}
+
+
+void cmd_load(Store *s, const char *file)
+{
+    FILE *f = fopen(file, "r");
+    Store t;
+    char line[512], id[ID_LEN], id2[ID_LEN];
+    int count, i, price, n, bid, qty, cost;
+
+    if (f == NULL) {
+        puts("ERR FILE_OPEN");
+        return;
+    }
+    store_init(&t);
+
+    /*if (!read_line(f, line, sizeof line)) {
+        puts("ERR FILE_READ");
+        fclose(f);
+        return;
+    }*/
+    read_line(f, line, sizeof line);
+    sscanf(line, "NEXT_BATCH %d", &t.next_batch);
+
+    /*if (!read_line(f, line, sizeof line)) {
+        puts("ERR FILE_READ");
+        fclose(f);
+        return;
+    }*/
+
+        count = 0;
+read_line(f, line, sizeof line);
+sscanf(line, "PRODUCTS %d", &count);
+for (i = 0; i < count; i++)
+{
+    Product *p;
+    read_line(f, line, sizeof line);
+    if (sscanf(line, "%15s %d", id, &price) != 2) break;
+    if (!read_line(f, line, sizeof line)) line[0] = '\0';
+    p = get_or_create_product(&t, id, line);
+    p->price = price;
+}
+       /*if (!read_line(f, line, sizeof line)) {
+            puts("ERR FILE_READ");
+            fclose(f);
+            return;
+        }*/
+   
+    
+count = 0;
+  read_line(f, line, sizeof line);
+    sscanf(line, "PROMO %d", &count);
+    if (count > 0)
+{
+    read_line(f, line, sizeof line);
+    if (sscanf(line, "%15s %d %15s %d", id, &n, id2, &price) == 4)
+    {
+        t.promo.active = 1;
+        snprintf(t.promo.a, sizeof t.promo.a, "%s", id);
+        t.promo.n = n;
+        snprintf(t.promo.b, sizeof t.promo.b, "%s", id2);
+        t.promo.p = price;
+    }
+}
+    
+
+ read_line(f, line, sizeof line);
+ sscanf(line, "TOTALS %ld %ld %ld",&t.revenue,&t.cogs,&t.gift_cost );
+ count = 0;
+read_line(f, line, sizeof line);
+sscanf(line, "BATCHES %d", &count);
+for (i = 0; i < count; i++)
+{
+    Product *p;
+    read_line(f, line, sizeof line);
+    if (sscanf(line, "%15s %d %d %d", id, &bid, &qty, &cost) != 4) break;
+    p = find_product(&t, id);
+    if (p != NULL) add_batch(p, bid, qty, cost);
+}
+
+ fclose(f);
+ store_free(s); 
+ *s = t;
+ puts("OK LOAD");
+  
+}
