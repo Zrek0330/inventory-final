@@ -1,3 +1,5 @@
+
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -40,7 +42,7 @@ void cmd_import(Store *s, const char *file)
         p3 = (p2 != NULL) ? strstr(p2 + 3, "&&&") : NULL;
         if (p3 == NULL) continue;
 
-        *p1 = '\0';// 把input切三段(id,qty,batch)
+        *p1 = '\0';// 把input切4段
         *p2 = '\0';
         *p3 = '\0';
 
@@ -87,7 +89,7 @@ while(p != NULL)
             fprintf(f, "%s -1\n", p->id);
         else
             fprintf(f, "%s %d\n", p->id, p->price);
-            fprintf(f, "%s\n", p->name);
+        fprintf(f, "%s\n", p->name);
         p = p->next;
     }
 

@@ -58,6 +58,26 @@ while (n0 > 0 && (line[n0 - 1] == '\n' || line[n0 - 1] == '\r'))
         {
             cmd_add(&store, av[1], av[2], (int)strtol(av[3], NULL, 10));
         }
+        else if (strcmp(av[0], "LIST") == 0)
+        {
+            cmd_list(&store);
+        }
+        else if (strcmp(av[0], "SEARCH") == 0 && n >= 2)
+        {
+            cmd_search(&store, av[1]);
+        }
+        else if (strcmp(av[0], "LOWSTOCK") == 0 && n >= 2)
+        {
+            cmd_lowstock(&store, (int)strtol(av[1], NULL, 10));
+        }
+        else if (strcmp(av[0], "REMOVE") == 0 && n >= 3)
+        {
+            cmd_remove(&store, av[1], av[2]);
+        }
+        else if (strcmp(av[0], "CANCEL") == 0 && n >= 2)
+        {
+            cmd_cancel(&store, av[1]);
+        }
         else if (strcmp(av[0], "QUIT") == 0)
         {
             break;
