@@ -80,4 +80,6 @@ void cmd_search(Store *s, const char *keyword);/* 找product */
 void cmd_lowstock(Store *s, int limit);/* 顯示低庫存 */
 void cmd_remove(Store *s, const char *cid, const char *pid);/* 移掉cart的其中一個item */
 void cmd_cancel(Store *s, const char *cid);/*丟棄整台購物車，不扣庫存*/
+
+
 #endif
