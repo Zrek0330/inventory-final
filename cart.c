@@ -246,6 +246,17 @@ void cmd_remove(Store *s, const char *cid, const char *pid)
         free(gone);
     }
     printf("OK REMOVE %s %s\n", cid, pid);
+if (c->items == NULL)
+    {
+        Cart **cp = &s->carts;
+        while (*cp != NULL && *cp != c)
+            cp = &(*cp)->next;
+        if (*cp == c)
+        {
+            *cp = c->next;
+            free_cart(c);
+        }
+    }
 }
 
 void cmd_cancel(Store *s, const char *cid)
