@@ -31,7 +31,7 @@ while (n0 > 0 && (line[n0 - 1] == '\n' || line[n0 - 1] == '\r'))
        
        if(n == 0) continue;
 
-        if (strcmp(av[0], "IMPORT") == 0)
+       if (strcmp(av[0], "IMPORT") == 0 && n >= 2)
         {
             cmd_import(&store, av[1]);
         }
