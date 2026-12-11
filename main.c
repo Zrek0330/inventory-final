@@ -93,7 +93,21 @@ while (n0 > 0 && (line[n0 - 1] == '\n' || line[n0 - 1] == '\r'))
     else if (strcmp(av[0], "LOAD") == 0 && n >= 2)
     {
        cmd_load(&store, av[1]);
+    }else if (strcmp(av[0], "RESTOCK") == 0 && n >= 3)
+{
+    int safe_stock = (int)strtol(av[1], NULL, 10);
+    int target_stock = (int)strtol(av[2], NULL, 10);
+
+    if (safe_stock >= 0 && target_stock >= safe_stock)
+    {
+        cmd_restock(&store, safe_stock, target_stock);
     }
+    else
+    {
+        puts("ERR ARGUMENT");
+    }
+
+}
 
         
     }

@@ -277,3 +277,27 @@ void cmd_lowstock(Store *s, int limit)
     if (found == 0)
         puts("  none");
 }
+
+void cmd_restock(Store *s, int safe_stock, int target_stock)
+{
+    const Product *p;
+    int found = 0;
+    puts("RESTOCK");
+
+    for (p = s->products; p != NULL; p = p->next)
+    {
+        long stock = product_stock(p);
+
+        if (stock < safe_stock)
+        {
+            printf("  %s %s\n", p->id, p->name);
+            printf("  Current Stock: %ld\n", stock);
+            printf("  Suggested Restock: %ld\n",
+                   target_stock - stock);
+            found++;
+        }
+    }
+
+    if (found == 0)
+        puts("  No restock needed");
+}
