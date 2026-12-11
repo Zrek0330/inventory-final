@@ -1,3 +1,4 @@
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -216,3 +217,55 @@ if (promo_on && strcmp(it->pid, s->promo.b) == 0)
 }
 
 
+/* ---------- 新功能 ---------- */
+
+void cmd_remove(Store *s, const char *cid, const char *pid)
+{
+    Cart *c = find_cart(s, cid);
+    CartItem **pp;
+
+    if (c == NULL)
+    {
+        puts("ERR NO_CART");
+        return;
+    }
+
+    pp = &c->items;
+    while (*pp != NULL && strcmp((*pp)->pid, pid) != 0)
+        pp = &(*pp)->next;
+
+    if (*pp == NULL)
+    {
+        puts("ERR NO_PRODUCT");
+        return;
+    }
+
+    {
+        CartItem *gone = *pp;
+        *pp = gone->next;
+        free(gone);
+    }
+    printf("OK REMOVE %s %s\n", cid, pid);
+}
+
+void cmd_cancel(Store *s, const char *cid)
+{
+    Cart **pp = &s->carts;
+
+    while (*pp != NULL && strcmp((*pp)->id, cid) != 0)
+        pp = &(*pp)->next;
+
+    if (*pp == NULL)
+    {
+        puts("ERR NO_CART");
+        return;
+    }
+
+    {
+        Cart *gone = *pp;
+        *pp = gone->next;
+        free_cart(gone);
+    }
+    printf("OK CANCEL %s\n", cid);
+}
+ 

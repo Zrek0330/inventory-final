@@ -219,3 +219,61 @@ long take_fifo(Product *p, int qty)
     }
     return cost;
 }
+
+
+/* ---------- 新功能---------- */
+//印出來的格式
+static void print_product_line(const Product *p)
+{
+    printf("  %s %s ", p->id, p->name);
+    if (p->price < 0)
+        printf("price=none ");
+    else
+        printf("price=%d ", p->price);
+    printf("stock=%ld\n", product_stock(p));
+}
+
+void cmd_list(Store *s)
+{
+    const Product *p;
+
+    puts("LIST");
+    for (p = s->products; p != NULL; p = p->next)
+        print_product_line(p);
+}
+
+void cmd_search(Store *s, const char *keyword)
+{
+    const Product *p;
+    int found = 0;
+
+    printf("SEARCH %s\n", keyword);
+    for (p = s->products; p != NULL; p = p->next)
+    {
+        if (strstr(p->name, keyword) != NULL)
+        {
+            print_product_line(p);
+            found++;
+        }
+    }
+    if (found == 0)
+        puts("  none");
+}
+
+void cmd_lowstock(Store *s, int limit)
+{
+    const Product *p;
+    int found = 0;
+
+    printf("LOWSTOCK %d\n", limit);
+    for (p = s->products; p != NULL; p = p->next)
+    {
+        if (product_stock(p) < limit)
+        {
+            print_product_line(p);
+            found++;
+        }
+    }
+    if (found == 0)
+        puts("  none");
+}

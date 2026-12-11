@@ -59,6 +59,7 @@ void cmd_add(Store *s, const char *cid, const char *pid, int qty);
 void cmd_checkout(Store *s, const char *cid);
 void store_init(Store *s);
 void store_free(Store *s);
+
 void cmd_import(Store *s, const char *file);
 void cmd_price(Store *s, const char *pid, int price);
 void cmd_query(Store *s, const char *pid);
@@ -67,8 +68,16 @@ void cmd_promo(Store *s, const char *a, int n, const char *b, int p);
 void cmd_cart(Store *s, const char *cid);
 void cmd_add(Store *s, const char *cid, const char *pid, int qty);
 void cmd_checkout(Store *s, const char *cid);
+
 long take_fifo(Product *p, int qty);
 long product_stock(const Product *p);
 void cmd_save(Store *s, const char *file);
 void cmd_load(Store *s, const char *file);
+
+/* 新的功能 */
+void cmd_list(Store *s);/* 查看 */
+void cmd_search(Store *s, const char *keyword);/* 找product */
+void cmd_lowstock(Store *s, int limit);/* 顯示低庫存 */
+void cmd_remove(Store *s, const char *cid, const char *pid);/* 移掉cart的其中一個item */
+void cmd_cancel(Store *s, const char *cid);/*丟棄整台購物車，不扣庫存*/
 #endif
